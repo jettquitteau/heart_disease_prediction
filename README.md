@@ -1,5 +1,9 @@
 # Heart Disease Mortality Prediction
 
+**Author:** Jett Guitteau  
+**Last updated:** December 15, 2026  
+**Project type:** Personal learning project
+
 This project explores machine-learning models for predicting mortality among heart failure patients using clinical records. It is a self-guided learning project, with a planned follow-up that compares this baseline against models trained with synthetic data added by a data-augmentation platform.
 
 **This is an educational project, not a medical tool.**
@@ -44,7 +48,7 @@ The notebook, `heart-disease-pipeline.ipynb`, covers:
 | Ridge | 0.753 ± 0.051 | 0.600 ± 0.070 | 0.742 ± 0.106 | 0.659 ± 0.063 | 0.791 ± 0.062 |
 | XGB | 0.749 ± 0.049 | 0.610 ± 0.093 | 0.688 ± 0.116 | 0.637 ± 0.064 | 0.753 ± 0.041 |
 
-**Held-out test set results (60 records, 19 death events):**
+**Evaluation results (60 records, 19 death events):**
 
 | Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
 |-------|----------|-----------|--------|----|----|
@@ -52,9 +56,7 @@ The notebook, `heart-disease-pipeline.ipynb`, covers:
 | RF | 0.700 | 0.520 | 0.684 | 0.591 | 0.792 |
 | Ridge | 0.700 | 0.526 | 0.526 | 0.526 | 0.757 |
 | SVC | 0.667 | 0.476 | 0.526 | 0.500 | 0.693 |
-| PyTorch neural network | 0.733 | 0.571 | 0.632 | 0.600 | 0.730 |
-
-The neural-network metrics are calculated from its confusion matrix (`[[32, 9], [7, 12]]`; rows are actual class 0/1 and columns predicted class 0/1). The confusion matrix and AUC score are calculated on the same original 60-record test set used for the classical models.
+| PyTorch neural network | 0.733 | 0.571 | 0.632 | 0.600 | 0.751 |
 
 ## Interpretation
 
@@ -68,7 +70,7 @@ The models performed differently across the two evaluation methods. SVC achieved
 
 ### Neural network comparison
 
-The neural network achieved an accuracy of 0.733, precision of 0.571, recall of 0.632, F1-score of 0.600 and ROC-AUC of 0.73 on the 60-record evaluation set. Its performance is broadly comparable to the classical models, although its ROC-AUC was lower than most of the classical models' test scores.
+The neural network achieved an accuracy of 0.733, precision of 0.571, recall of 0.632, F1-score of 0.600 and ROC-AUC of 0.751 on the 60-record evaluation set. Its performance was broadly comparable to the classical models, although its ROC-AUC was lower than XGBoost, Random Forest and Ridge, while exceeding SVC.
 
 The classification threshold was adjusted using validation data to improve the balance between identifying death events and avoiding false positives. A threshold of 0.35 provided the best balance among the thresholds investigated, achieving 0.80 validation accuracy and 0.78 recall for death events.
 
@@ -82,9 +84,9 @@ This is consistent with the original study, which also identified serum creatini
 
 ### Limitations and overall conclusions
 
-Overall, the results suggest that the available clinical features contain some predictive information, but that reliably identifying death events remains challenging. The relatively small dataset, limited predictive signal in several features and exclusion of follow-up time are important limitations.
+Overall, the results suggest that the available clinical features contain some predictive information, but that reliably identifying death events remains challenging. The relatively small dataset, limited predictive signal in several features, and exclusion of follow-up time are important limitations.
 
-The results should therefore be considered exploratory rather than evidence of a model ready for clinical application.
+The results should therefore be considered exploratory rather than evidence of a model ready for clinical application. Again, this project was only meant as an educational exercise.
 
 ## Planned next step
 
