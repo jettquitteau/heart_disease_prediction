@@ -31,6 +31,7 @@ The notebook, `heart-disease-pipeline.ipynb`, covers:
    Class weighting (`class_weight="balanced"`, or `scale_pos_weight` for XGBoost) was included in the search to counter the class imbalance, and it substantially improved recall.
 5. Model comparison using 5-fold cross-validation on the training data (mean and standard deviation of accuracy, precision, recall, F1, and ROC-AUC), followed by a single evaluation on the held-out test set with confusion matrices and ROC curves.
 6. Permutation importance for the tuned Random Forest model.
+7. A small PyTorch neural network using standardized inputs, early stopping on a validation split, and a 0.35 classification threshold.
 
 ## Model Performance
 
@@ -51,21 +52,40 @@ The notebook, `heart-disease-pipeline.ipynb`, covers:
 | RF | 0.700 | 0.520 | 0.684 | 0.591 | 0.792 |
 | Ridge | 0.700 | 0.526 | 0.526 | 0.526 | 0.757 |
 | SVC | 0.667 | 0.476 | 0.526 | 0.500 | 0.693 |
+| PyTorch neural network | 0.733 | 0.571 | 0.632 | 0.600 | 0.730 |
 
-### Interpretation
+The neural-network metrics are calculated from its confusion matrix (`[[32, 9], [7, 12]]`; rows are actual class 0/1 and columns predicted class 0/1). The confusion matrix and AUC score are calculated on the same original 60-record test set used for the classical models.
 
-None of the models predicts death events reliably. ROC-AUC is about 0.69-0.82 across both evaluations, and precision stays modest (roughly 0.48-0.65) even with class weighting, which raised recall. For context, the original study's Random Forest on all clinical features (without follow-up time) reached about 0.74 accuracy and 0.80 ROC-AUC averaged over 100 random splits, which is in the same range as the results here.
+## Interpretation
 
-The two evaluations rank the models differently: SVC is highest in cross-validation but lowest on the test set. The differences between models are smaller than the uncertainty in either evaluation, so the models are best treated as tied. The test set is unbiased but small (one death event is worth about 5 points of recall), while the cross-validation scores are slightly optimistic because hyperparameters were tuned on the same folds. SVC's training and cross-validated scores are nearly identical, so its lower test score looks like sampling noise combined with picking the top model among near-ties, not overfitting.
+### Model performance
 
-Permutation importance on the tuned Random Forest points to a few numeric features (serum creatinine, age, ejection fraction, serum sodium) carrying most of the signal, while the binary features contributed almost nothing. This agrees with the original study, whose Random Forest ranked serum creatinine, ejection fraction, and age as the top three. In this notebook, the order within the top group changed between train/test splits and should not be over-interpreted.
+None of the models demonstrates particularly strong performance in predicting death events. The four classical machine learning models achieved ROC-AUC scores of approximately 0.69–0.82 across cross-validation and held-out testing. Precision remained relatively modest (approximately 0.48–0.65), even after applying class weighting to improve the identification of death events.
 
-These findings are exploratory. The dataset is small, most features carry little signal, and the strongest predictor (follow-up time) was excluded.
+These results are broadly comparable to the original study, in which a Random Forest trained on all clinical features (excluding follow-up time) achieved an average accuracy of approximately 0.74 and ROC-AUC of 0.80 across 100 random splits.
+
+The models performed differently across the two evaluation methods. SVC achieved the highest cross-validation score but the lowest test ROC-AUC. However, the differences between models were relatively small, making it difficult to establish a clear best-performing model. Given the limited dataset size, these differences may partly reflect variation in the particular samples used for evaluation. The cross-validation results may also be somewhat optimistic because hyperparameter selection was performed using the same folds.
+
+### Neural network comparison
+
+The neural network achieved an accuracy of 0.733, precision of 0.571, recall of 0.632, F1-score of 0.600 and ROC-AUC of 0.73 on the 60-record evaluation set. Its performance is broadly comparable to the classical models, although its ROC-AUC was lower than most of the classical models' test scores.
+
+The classification threshold was adjusted using validation data to improve the balance between identifying death events and avoiding false positives. A threshold of 0.35 provided the best balance among the thresholds investigated, achieving 0.80 validation accuracy and 0.78 recall for death events.
+
+There is an important limitation when comparing the neural network with the classical models: although all models were evaluated on the same 60 records, half of these records were also used as the neural network's validation set for early stopping and threshold selection. Consequently, the neural network's evaluation is not entirely independent, and its performance may be somewhat optimistic. It was also not included in the classical models' cross-validation comparison.
+
+### Feature importance
+
+Permutation importance for the tuned Random Forest identified serum creatinine, age, ejection fraction and serum sodium as the most influential features. Binary features generally contributed much less to predictive performance.
+
+This is consistent with the original study, which also identified serum creatinine, ejection fraction and age among its three most important features. However, the relative importance of the leading features varied between training and test evaluations, so their exact ranking should be interpreted cautiously.
+
+### Limitations and overall conclusions
+
+Overall, the results suggest that the available clinical features contain some predictive information, but that reliably identifying death events remains challenging. The relatively small dataset, limited predictive signal in several features and exclusion of follow-up time are important limitations.
+
+The results should therefore be considered exploratory rather than evidence of a model ready for clinical application.
 
 ## Planned next step
 
 Compare these baseline results against models trained with synthetic data added, evaluating only on real held-out records, and generating synthetic data from the training records only so no test information leaks in.
-
-## Limitations
-
-This dataset is small (299 patients) and comes from a specific population: heart failure patients at two hospitals in Faisalabad, Pakistan, in 2015, all with left ventricular systolic dysfunction. With only 60 test records, results change noticeably with different data splits, and performance on this dataset does not establish how the models would perform on other patients or in clinical practice.
