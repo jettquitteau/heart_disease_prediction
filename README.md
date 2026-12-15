@@ -56,7 +56,7 @@ The notebook, `heart-disease-pipeline.ipynb`, covers:
 | RF | 0.700 | 0.520 | 0.684 | 0.591 | 0.792 |
 | Ridge | 0.700 | 0.526 | 0.526 | 0.526 | 0.757 |
 | SVC | 0.667 | 0.476 | 0.526 | 0.500 | 0.693 |
-| PyTorch neural network | 0.733 | 0.571 | 0.632 | 0.600 | 0.751 |
+| PyTorch neural network | 0.750 | 0.591 | 0.684 | 0.634 | 0.751 |
 
 ## Interpretation
 
@@ -70,11 +70,13 @@ The models performed differently across the two evaluation methods. SVC achieved
 
 ### Neural network comparison
 
-The neural network achieved an accuracy of 0.733, precision of 0.571, recall of 0.632, F1-score of 0.600 and ROC-AUC of 0.751 on the 60-record evaluation set. Its performance was broadly comparable to the classical models, although its ROC-AUC was lower than XGBoost, Random Forest and Ridge, while exceeding SVC.
+The neural network achieved an accuracy of 0.750, precision of 0.591, recall of 0.684, F1-score of 0.634 and ROC-AUC of 0.751 on the 60-record evaluation set. Its performance was broadly comparable to the classical models, although its ROC-AUC was lower than XGBoost, Random Forest, and Ridge, while exceeding SVC.
 
-The classification threshold was adjusted using validation data to improve the balance between identifying death events and avoiding false positives. A threshold of 0.35 provided the best balance among the thresholds investigated, achieving 0.80 validation accuracy and 0.78 recall for death events.
+The classification threshold was adjusted using validation data to improve the balance between identifying death events and avoiding false positives. A threshold of 0.35 provided the best balance among the thresholds investigated, achieving 0.833 validation accuracy and 0.889 recall for death events. This means the model correctly identified 8 of the 9 patients who experienced a death event, while incorrectly classifying 4 surviving patients as deaths.
 
-There is an important limitation when comparing the neural network with the classical models: although all models were evaluated on the same 60 records, half of these records were also used as the neural network's validation set for early stopping and threshold selection. Consequently, the neural network's evaluation is not entirely independent, and its performance may be somewhat optimistic. It was also not included in the classical models' cross-validation comparison.
+On the 60-record evaluation set, the neural network correctly identified 13 of the 19 death events, while incorrectly classifying 9 surviving patients as deaths.
+
+There is an important limitation when comparing the neural network with the classical models. The classical models used five-fold cross-validation on the training data for hyperparameter selection, followed by evaluation on the untouched 60-record test set. The neural network, however, used 30 records from the original test set as a validation set for early stopping and threshold selection. Its final evaluation included all 60 records, meaning half had already influenced model development. Consequently, the neural network's results are not entirely independent and may be somewhat optimistic. The neural network was also not included in the classical models' cross-validation comparison. A further improvement would be to reserve the original 60-record test set exclusively for final evaluation across all models, while taking 30 records from the original training set to use as a validation set for the neural network. This would leave 209 records for neural network training, 30 for validation, and the same 60 held-out test records for evaluating all models.
 
 ### Feature importance
 
