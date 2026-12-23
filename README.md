@@ -1,7 +1,7 @@
 # Heart Disease Mortality Prediction
 
-**Author:** Jett Guitteau  
-**Last updated:** December 22, 2026  
+**Author:** Jett Guitteau
+**Last updated:** December 23, 2026  
 **Project type:** Personal learning project
 
 This project explores machine-learning models for predicting mortality among heart failure patients using clinical records. It is a self-guided learning project, with a planned follow-up that compares this baseline against models trained with synthetic data added by a data-augmentation platform.
