@@ -1,6 +1,6 @@
 # Heart Disease Mortality Prediction
 
-**Author:** Jett Guitteau
+**Author:** Jett Guitteau  
 **Last updated:** December 23, 2026  
 **Project type:** Personal learning project
 
